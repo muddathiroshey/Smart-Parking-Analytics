@@ -83,6 +83,20 @@ services:
     networks:
       - pipeline
 
+  # ---------- Kafka UI ----------
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "8090:8080"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_CLUSTERS_0_NAME: parking-lab
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    networks:
+      - pipeline
+
   # ---------- MySQL (swap this service out later if you change DBs) ----------
   mysql:
     image: mysql:8.0
