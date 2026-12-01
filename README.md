@@ -191,6 +191,7 @@ Topic Name(s): parking-clean (للنشر)
 
 | الخدمة | الرابط / العنوان | بيانات الدخول |
 |---------|--------|---------------|
+| **Kafka UI** | http://localhost:8090 | — |
 | **NiFi** | https://localhost:8443/nifi | admin / adminadmin1234 |
 | **Spark Master** | http://localhost:8081 | — |
 | **Spark Worker** | http://localhost:8082 | — |
