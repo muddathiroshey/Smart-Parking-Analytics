@@ -25,7 +25,7 @@ services:
     networks:
       - pipeline
 
-  # ---------- NiFi (HTTP mode, no login) ----------
+  # ---------- NiFi (HTTPS, single-user login) ----------
   nifi:
     image: apache/nifi:2.13.0
     container_name: nifi
@@ -44,11 +44,10 @@ services:
       - nifi_flowfile:/opt/nifi/nifi-current/flowfile_repository
       - nifi_content:/opt/nifi/nifi-current/content_repository
       - nifi_provenance:/opt/nifi/nifi-current/provenance_repository
-      - ./nifi/drivers:/opt/nifi/drivers   # put the JDBC driver jar here (e.g. mysql-connector-j.jar)
+      - ./nifi/drivers:/opt/nifi/drivers   # optional: extra jars (the current flow does not need any)
       - ./data:/data                       # shared folder for input/output files
     depends_on:
       - kafka
-      - mysql
     networks:
       - pipeline
 
@@ -97,25 +96,20 @@ services:
     networks:
       - pipeline
 
-  # ---------- MySQL (swap this service out later if you change DBs) ----------
-  mysql:
-    image: mysql:8.0
-    container_name: mysql
+  # ---------- Oracle Database Free (replaces MySQL) ----------
+  # First start takes a few minutes (it creates the database). Wait for "(healthy)" in `docker compose ps`.
+  # App login:  user parking / password Parking_Pass_123 / service FREEPDB1
+  # Admin login: user SYSTEM / password Oracle_Pass_123 / service FREEPDB1
+  oracle:
+    image: container-registry.oracle.com/database/free:latest
+    container_name: oracle-parking
     ports:
-      - "3306:3306"
+      - "1522:1521"     # your machine:the container
     environment:
-      MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: pipeline_db
-      MYSQL_USER: appuser
-      MYSQL_PASSWORD: apppass
+      ORACLE_PWD: Oracle_Pass_123    # password for SYS, SYSTEM and PDBADMIN
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./mysql/init:/docker-entrypoint-initdb.d   # any .sql files here run on first start
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      - oracle_data:/opt/oracle/oradata
+      - ./oracle/init:/opt/oracle/scripts/setup   # *.sql / *.sh here run ONCE, right after the database is created
     networks:
       - pipeline
 
@@ -131,4 +125,4 @@ volumes:
   nifi_flowfile:
   nifi_content:
   nifi_provenance:
-  mysql_data:
+  oracle_data:

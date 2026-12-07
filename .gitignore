@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets / local config
+.env
+
+# Big or local files (data/melbourne_one_day_2018.csv IS committed on purpose)
+*.jsonl
+nifi/drivers/*.jar
+
+# Windows leftovers
+*:Zone.Identifier
+*Zone.Identifier
