@@ -1,5 +1,6 @@
-import argparse
+﻿import argparse
 import csv
+import hashlib
 import json
 import time
 import uuid
@@ -27,7 +28,7 @@ def load_events(path):
                 continue    # can't place the event in time, skip the row
             for kind, when in (("entry", arrive), ("exit", leave)):
                 events.append((when, kind == "exit", {   # entries sort before exits at the same second
-                    "event_id": str(uuid.uuid4()),
+                    "event_id": hashlib.sha1("|".join([row["StreetId"], row["BayId"], kind, when.isoformat(timespec="seconds"), row["StreetName"], row["Sign"], row["DurationMinutes"]]).encode("utf-8")).hexdigest(),
                     "zone_number": row["StreetId"],
                     "bay_id": row["BayId"],
                     "event_type": kind,
