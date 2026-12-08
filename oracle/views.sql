@@ -33,13 +33,19 @@ FROM street_hourly;
 -- 1) occupied / free spaces: running sum of (entries - exits) per street.
 --    Capacity is ESTIMATED as the number of distinct bays seen in the street.
 CREATE OR REPLACE VIEW v_occupancy AS
-SELECT h.hour_start,
-       h.street_name,
-       c.bays,
-       SUM(h.net_change) OVER (PARTITION BY h.street_name ORDER BY h.hour_start) AS occupied,
-       c.bays - SUM(h.net_change) OVER (PARTITION BY h.street_name ORDER BY h.hour_start) AS free_spaces
-FROM street_hourly h
-JOIN street_capacity c ON c.street_name = h.street_name;
+WITH hours AS (
+  SELECT TO_CHAR(TO_DATE('2018-04-18 00:00:00','YYYY-MM-DD HH24:MI:SS') + (LEVEL-1)/24, 'YYYY-MM-DD HH24:MI:SS') AS hour_start
+  FROM dual CONNECT BY LEVEL <= 25
+),
+grid AS (
+  SELECT c.street_name, c.bays, hr.hour_start
+  FROM street_capacity c CROSS JOIN hours hr
+)
+SELECT g.hour_start, g.street_name, g.bays,
+       NVL(SUM(h.net_change) OVER (PARTITION BY g.street_name ORDER BY g.hour_start), 0) AS occupied,
+       g.bays - NVL(SUM(h.net_change) OVER (PARTITION BY g.street_name ORDER BY g.hour_start), 0) AS free_spaces
+FROM grid g
+LEFT JOIN street_hourly h ON h.street_name = g.street_name AND h.hour_start = g.hour_start;
 
 -- quick checks
 SET PAGESIZE 60 LINESIZE 160
@@ -55,3 +61,4 @@ PROMPT === 5 least used streets ===
 SELECT * FROM (SELECT * FROM v_street_usage ORDER BY parking_sessions) FETCH FIRST 5 ROWS ONLY;
 
 EXIT
+
