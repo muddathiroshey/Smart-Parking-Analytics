@@ -1,0 +1,14 @@
+services:
+  dashboard:
+    build: ./dashboard
+    container_name: dashboard
+    ports:
+      - "5000:5000"
+    environment:
+      ORACLE_DSN: oracle:1521/FREEPDB1
+    depends_on:
+      oracle:
+        condition: service_healthy
+    networks:
+      - pipeline
+    restart: unless-stopped
