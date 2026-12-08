@@ -27,15 +27,15 @@ def load_events(path):
             if not arrive or not leave:
                 continue    # can't place the event in time, skip the row
             for kind, when in (("entry", arrive), ("exit", leave)):
-                events.append((when, kind == "exit", {   # entries sort before exits at the same second
+                events.append((when, kind == "exit", {  
                     "event_id": hashlib.sha1("|".join([row["StreetId"], row["BayId"], kind, when.isoformat(timespec="seconds"), row["StreetName"], row["Sign"], row["DurationMinutes"]]).encode("utf-8")).hexdigest(),
                     "zone_number": row["StreetId"],
                     "bay_id": row["BayId"],
                     "event_type": kind,
                     "event_time": when.isoformat(timespec="seconds"),
                     "street_name": row["StreetName"],
-                    "sign": row["Sign"],                    # may be empty, left for NiFi to clean
-                    "duration_minutes": row["DurationMinutes"],  # may be 0 or bad, same
+                    "sign": row["Sign"],                    
+                    "duration_minutes": row["DurationMinutes"], 
                 }))
     events.sort(key=lambda e: e[:2])
     return [e[2] for e in events]
@@ -65,7 +65,7 @@ def main():
         prev = datetime.fromisoformat(events[0]["event_time"])
         for i, e in enumerate(events, 1):
             now = datetime.fromisoformat(e["event_time"])
-            time.sleep((now - prev).total_seconds() / args.speed)   # wait the (sped-up) gap
+            time.sleep((now - prev).total_seconds() / args.speed) 
             prev = now
             
             e["ingest_time"] = datetime.now(timezone.utc).isoformat(timespec="seconds")

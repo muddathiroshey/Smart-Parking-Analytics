@@ -1,16 +1,15 @@
 services:
 
-  # ---------- Kafka (KRaft mode, no Zookeeper) ----------
+  # ---------- Kafka ----------
   kafka:
     image: apache/kafka:4.3.2
     container_name: kafka
     ports:
-      - "29092:29092"   #your machine:the container
+      - "29092:29092" 
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
-      # containers use kafka:9092, your host uses localhost:29092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
@@ -30,11 +29,11 @@ services:
     image: apache/nifi:2.13.0
     container_name: nifi
     ports:
-      - "8443:8443"     # UI -> https://localhost:8443/nifi (self-signed cert warning is normal)
+      - "8443:8443"     # UI -> https://localhost:8443/nifi 
     environment:
       NIFI_WEB_HTTPS_PORT: 8443
       SINGLE_USER_CREDENTIALS_USERNAME: admin
-      SINGLE_USER_CREDENTIALS_PASSWORD: adminadmin1234   # must be at least 12 characters
+      SINGLE_USER_CREDENTIALS_PASSWORD: adminadmin1234   
       NIFI_JVM_HEAP_INIT: 1g
       NIFI_JVM_HEAP_MAX: 2g
     volumes:
@@ -44,8 +43,8 @@ services:
       - nifi_flowfile:/opt/nifi/nifi-current/flowfile_repository
       - nifi_content:/opt/nifi/nifi-current/content_repository
       - nifi_provenance:/opt/nifi/nifi-current/provenance_repository
-      - ./nifi/drivers:/opt/nifi/drivers   # optional: extra jars (the current flow does not need any)
-      - ./data:/data                       # shared folder for input/output files
+      - ./nifi/drivers:/opt/nifi/drivers  
+      - ./data:/data                       
     depends_on:
       - kafka
     networks:
@@ -98,19 +97,16 @@ services:
       - pipeline
 
   # ---------- Oracle Database Free (replaces MySQL) ----------
-  # First start takes a few minutes (it creates the database). Wait for "(healthy)" in `docker compose ps`.
-  # App login:  user parking / password Parking_Pass_123 / service FREEPDB1
-  # Admin login: user SYSTEM / password Oracle_Pass_123 / service FREEPDB1
   oracle:
     image: container-registry.oracle.com/database/free:latest
     container_name: oracle-parking
     ports:
-      - "1522:1521"     # your machine:the container
+      - "1522:1521"    
     environment:
-      ORACLE_PWD: Oracle_Pass_123    # password for SYS, SYSTEM and PDBADMIN
+      ORACLE_PWD: Oracle_Pass_123  
     volumes:
       - oracle_data:/opt/oracle/oradata
-      - ./oracle/init:/opt/oracle/scripts/setup   # *.sql / *.sh here run ONCE, right after the database is created
+      - ./oracle/init:/opt/oracle/scripts/setup  
     networks:
       - pipeline
 
