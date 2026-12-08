@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>Smart Parking Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+body{font-family:Segoe UI,Arial;margin:0;background:#f4f6f9;color:#222}
+h1{margin:0;padding:16px;background:#1f3a5f;color:#fff;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px;padding:14px}
+.card{background:#fff;border-radius:8px;padding:12px;box-shadow:0 1px 4px #0002}
+.card h2{font-size:15px;margin:0 0 8px}
+.kpi{font-size:38px;font-weight:700;color:#1f3a5f;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:4px 6px;border-bottom:1px solid #eee;text-align:right}
+#st{font-size:12px;opacity:.8;margin-right:12px}
+</style></head><body>
+<h1>Real-time Smart Parking Analytics <span id="st"></span></h1>
+<div class="grid">
+<div class="card"><h2>5) الدخول والخروج كل ساعة</h2><canvas id="c1"></canvas></div>
+<div class="card"><h2>2) أوقات الذروة (دخول حسب ساعة اليوم)</h2><canvas id="c2"></canvas></div>
+<div class="card"><h2>4) متوسط مدة الوقوف (دقيقة)</h2><div class="kpi" id="kpi">-</div><canvas id="c4"></canvas></div>
+<div class="card"><h2>3) الأقسام الأقل استخداماً</h2><table id="t3"></table></div>
+<div class="card"><h2>1) الأماكن المشغولة/الفاضية (آخر ساعة، أكبر الشوارع)</h2><table id="t1"></table></div>
+</div>
+<script>
+const ch={};
+function draw(id,type,labels,sets){
+  if(ch[id]){ch[id].data.labels=labels;ch[id].data.datasets=sets;ch[id].update();return;}
+  ch[id]=new Chart(document.getElementById(id),{type:type,data:{labels:labels,datasets:sets},options:{animation:false}});
+}
+function table(id,head,rows){
+  document.getElementById(id).innerHTML="<tr>"+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+
+    rows.map(r=>"<tr>"+r.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("");
+}
+async function load(){
+  try{
+    const d=await (await fetch("/api/data")).json();
+    draw("c1","line",d.hourly.map(r=>r.hour_start.slice(11,16)),[
+      {label:"دخول",data:d.hourly.map(r=>r.entries),borderColor:"#2e7d32"},
+      {label:"خروج",data:d.hourly.map(r=>r.exits),borderColor:"#c62828"}]);
+    draw("c2","bar",d.peak.map(r=>r.hour_of_day),[{label:"دخول",data:d.peak.map(r=>r.entries),backgroundColor:"#1f3a5f"}]);
+    document.getElementById("kpi").textContent=d.avg_all.length?Number(d.avg_all[0].avg_minutes).toFixed(1):"-";
+    draw("c4","bar",d.avg_street.map(r=>r.street_name),[{label:"متوسط الدقائق",data:d.avg_street.map(r=>r.avg_minutes),backgroundColor:"#f9a825"}]);
+    table("t3",["الشارع","عدد الجلسات"],d.least.map(r=>[r.street_name,r.parking_sessions]));
+    table("t1",["الشارع","الأماكن","مشغول","فاضي"],d.occ.map(r=>[r.street_name,r.bays,r.occupied,r.free_spaces]));
+    document.getElementById("st").textContent="آخر تحديث: "+new Date().toLocaleTimeString();
+  }catch(e){document.getElementById("st").textContent="خطأ في الاتصال";}
+}
+load();setInterval(load,10000);
+</script></body></html>
