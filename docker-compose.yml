@@ -60,6 +60,7 @@ services:
       - "8081:8080"     # Master UI -> http://localhost:8081
       - "7077:7077"     # Spark master URL: spark://spark-master:7077
     volumes:
+      - ./spark_jobs:/tmp/jobs
       - ./spark/jobs:/opt/spark-jobs
       - ./data:/data
     networks:

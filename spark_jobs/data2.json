@@ -1,0 +1,2 @@
+{"event_id":"4","zone_number":7320,"bay_id":"63516","event_type":"entry","event_time":"2026-12-01T11:05:00+00:00","ingest_time":"2026-12-01T11:08:00+00:00","lat":-37.81,"lon":144.96}
+{"event_id":"5","zone_number":7320,"bay_id":"63513","event_type":"exit","event_time":"2026-12-01T11:10:00+00:00","ingest_time":"2026-12-01T11:13:00+00:00","lat":-37.81,"lon":144.96}
